@@ -4,7 +4,6 @@
 #include <cstdlib>
 using namespace std;
 
-// ---------- Tipe bentukan ----------
 struct Resep {
     string nama;
     string kategori;
@@ -42,43 +41,43 @@ struct ElmResep {
 struct ListResep { adrResep first; };
 struct ListBahan { adrBahan first; };
 
-// ---------- Prototype ----------
-// bantuan input dan pembanding
 string bacaString(string pesan);
 int bacaInt(string pesan, int minimal);
 string kecil(string s);
 bool sama(string a, string b);
 void tampilMenu();
 
-// create dan alokasi
 void createListResep(ListResep &LR);
 void createListBahan(ListBahan &LB);
 adrResep newElmResep(Resep x);
 adrBahan newElmBahan(Bahan x);
 adrRelasi newElmRelasi(int jumlah, string satuan, adrBahan child);
 
-// A - H (Progress 1)
-void insertResep(ListResep &LR, Resep x);                                   // A
-void insertBahan(ListBahan &LB, Bahan x);                                   // B
+void insertResep(ListResep &LR, Resep x);
+void insertBahan(ListBahan &LB, Bahan x);
 void insertRelasi(ListResep &LR, ListBahan &LB, string namaResep,
-                  string idBahan, int jumlah, string satuan);               // C
-void deleteResep(ListResep &LR, string namaResep);                          // D
-void deleteBahan(ListResep &LR, ListBahan &LB, string idBahan);             // E
-void deleteRelasi(ListResep &LR, string namaResep, string idBahan);         // F
-adrResep findResep(ListResep LR, string nama);                              // G
-adrBahan findBahan(ListBahan LB, string idBahan);                           // H
-adrRelasi findRelasi(adrResep R, string idBahan);                           // bantu I
+                  string idBahan, int jumlah, string satuan);
+void deleteResep(ListResep &LR, string namaResep);
+void deleteBahan(ListResep &LR, ListBahan &LB, string idBahan);
+void deleteRelasi(ListResep &LR, string namaResep, string idBahan);
+adrResep findResep(ListResep LR, string nama);
+adrBahan findBahan(ListBahan LB, string idBahan);
+adrRelasi findRelasi(adrResep R, string idBahan);
 
-// I - O (Progress 2)
-void findRelasiResepBahan(ListResep LR, string namaResep, string idBahan);  // I
-void tampilResep(ListResep LR);                                             // J
-void tampilBahan(ListBahan LB);                                             // K
-void tampilBahanDariResep(ListResep LR, string namaResep);                  // L
-void tampilRelasi(ListResep LR);                                            // M
-void tampilBahanBesertaResep(ListResep LR, ListBahan LB);                   // N
-void tampilResepDariBahan(ListResep LR, ListBahan LB, string idBahan);      // O
+void findRelasiResepBahan(ListResep LR, string namaResep, string idBahan);
+void tampilResep(ListResep LR);
+void tampilBahan(ListBahan LB);
+void tampilBahanDariResep(ListResep LR, string namaResep);
+void tampilRelasi(ListResep LR);
+void tampilBahanBesertaResep(ListResep LR, ListBahan LB);
+void tampilResepDariBahan(ListResep LR, ListBahan LB, string idBahan);
 
-// ---------- Main ----------
+void hitungRelasiTiapResep(ListResep LR);
+void hitungRelasiBahan(ListResep LR, ListBahan LB, string idBahan);
+void hitungBahanTanpaRelasi(ListResep LR, ListBahan LB);
+void editRelasi(ListResep &LR, ListBahan &LB, string namaResep, string idLama,
+                string idBaru, int jumlah, string satuan);
+
 int main() {
     ListResep LR;
     ListBahan LB;
@@ -163,6 +162,22 @@ int main() {
             id = bacaString("ID bahan   : ");
             tampilResepDariBahan(LR, LB, id);
             break;
+        case 16: hitungRelasiTiapResep(LR); break;
+        case 17:
+            id = bacaString("ID bahan   : ");
+            hitungRelasiBahan(LR, LB, id);
+            break;
+        case 18: hitungBahanTanpaRelasi(LR, LB); break;
+        case 19: {
+            string idBaru;
+            nama = bacaString("Nama resep         : ");
+            id = bacaString("ID bahan lama      : ");
+            idBaru = bacaString("ID bahan baru      : ");
+            jumlah = bacaInt("Jumlah baru        : ", 1);
+            satuan = bacaString("Satuan baru        : ");
+            editRelasi(LR, LB, nama, id, idBaru, jumlah, satuan);
+            break;
+        }
         case 0:
             cout << "Selesai." << endl;
             break;
@@ -174,12 +189,11 @@ int main() {
     return 0;
 }
 
-// ---------- Bantuan input dan pembanding ----------
 string bacaString(string pesan) {
     string s;
     while (true) {
         cout << pesan;
-        if (!getline(cin, s)) {            // input habis (EOF): hentikan program
+        if (!getline(cin, s)) {
             cout << endl << "Input berakhir. Program dihentikan." << endl;
             exit(0);
         }
@@ -209,7 +223,7 @@ string kecil(string s) {
 }
 
 bool sama(string a, string b) {
-    return kecil(a) == kecil(b);   // pencarian tidak membedakan huruf besar/kecil
+    return kecil(a) == kecil(b);
 }
 
 void tampilMenu() {
@@ -229,10 +243,13 @@ void tampilMenu() {
     cout << "13. Show setiap resep beserta bahannya" << endl;
     cout << "14. Show setiap bahan beserta resepnya" << endl;
     cout << "15. Show resep yang memakai bahan tertentu" << endl;
+    cout << "16. Count relasi dari setiap resep" << endl;
+    cout << "17. Count relasi yang dimiliki bahan tertentu" << endl;
+    cout << "18. Count bahan yang tidak memiliki relasi" << endl;
+    cout << "19. Edit relasi (ganti bahan pada resep)" << endl;
     cout << " 0. Keluar" << endl;
 }
 
-// ---------- Create dan alokasi ----------
 void createListResep(ListResep &LR) { LR.first = NULL; }
 void createListBahan(ListBahan &LB) { LB.first = NULL; }
 
@@ -260,7 +277,6 @@ adrRelasi newElmRelasi(int jumlah, string satuan, adrBahan child) {
     return p;
 }
 
-// ---------- G dan H : Find ----------
 adrResep findResep(ListResep LR, string nama) {
     adrResep p = LR.first;
     while (p != NULL) {
@@ -279,7 +295,6 @@ adrBahan findBahan(ListBahan LB, string idBahan) {
     return NULL;
 }
 
-// fungsi bantu: cari relasi bahan tertentu dalam satu resep
 adrRelasi findRelasi(adrResep R, string idBahan) {
     adrRelasi q = R->firstRelasi;
     while (q != NULL) {
@@ -289,7 +304,6 @@ adrRelasi findRelasi(adrResep R, string idBahan) {
     return NULL;
 }
 
-// ---------- A : Insert resep (insert last) ----------
 void insertResep(ListResep &LR, Resep x) {
     if (findResep(LR, x.nama) != NULL) {
         cout << "Resep \"" << x.nama << "\" sudah ada (nama harus unik)." << endl;
@@ -306,7 +320,6 @@ void insertResep(ListResep &LR, Resep x) {
     cout << "Resep \"" << x.nama << "\" berhasil ditambahkan." << endl;
 }
 
-// ---------- B : Insert bahan (insert last) ----------
 void insertBahan(ListBahan &LB, Bahan x) {
     if (findBahan(LB, x.idBahan) != NULL) {
         cout << "Bahan dengan ID " << x.idBahan << " sudah ada (ID harus unik)." << endl;
@@ -323,7 +336,6 @@ void insertBahan(ListBahan &LB, Bahan x) {
     cout << "Bahan " << x.idBahan << " (" << x.namaBahan << ") berhasil ditambahkan." << endl;
 }
 
-// ---------- C : Insert relasi (insert last pada list relasi resep) ----------
 void insertRelasi(ListResep &LR, ListBahan &LB, string namaResep,
                   string idBahan, int jumlah, string satuan) {
     adrResep R = findResep(LR, namaResep);
@@ -346,7 +358,6 @@ void insertRelasi(ListResep &LR, ListBahan &LB, string namaResep,
     cout << "Relasi berhasil ditambahkan." << endl;
 }
 
-// ---------- F : Delete relasi ----------
 void deleteRelasi(ListResep &LR, string namaResep, string idBahan) {
     adrResep R = findResep(LR, namaResep);
     if (R == NULL) { cout << "Resep tidak ditemukan." << endl; return; }
@@ -358,13 +369,12 @@ void deleteRelasi(ListResep &LR, string namaResep, string idBahan) {
     }
     if (q == NULL) { cout << "Relasi tidak ditemukan." << endl; return; }
 
-    if (prec == NULL) R->firstRelasi = q->next;   // hapus first
-    else prec->next = q->next;                    // hapus tengah/akhir
+    if (prec == NULL) R->firstRelasi = q->next;
+    else prec->next = q->next;
     delete q;
     cout << "Relasi berhasil dihapus." << endl;
 }
 
-// ---------- D : Delete resep beserta seluruh relasinya ----------
 void deleteResep(ListResep &LR, string namaResep) {
     adrResep p = LR.first, prec = NULL;
     while (p != NULL && !sama(p->info.nama, namaResep)) {
@@ -373,7 +383,6 @@ void deleteResep(ListResep &LR, string namaResep) {
     }
     if (p == NULL) { cout << "Resep tidak ditemukan." << endl; return; }
 
-    // hapus semua relasi (bahan tidak ikut terhapus)
     while (p->firstRelasi != NULL) {
         adrRelasi q = p->firstRelasi;
         p->firstRelasi = q->next;
@@ -386,7 +395,6 @@ void deleteResep(ListResep &LR, string namaResep) {
     cout << "Resep berhasil dihapus beserta relasinya." << endl;
 }
 
-// ---------- E : Delete bahan (hapus semua relasi yang menunjuk bahan dulu) ----------
 void deleteBahan(ListResep &LR, ListBahan &LB, string idBahan) {
     adrBahan b = LB.first, precB = NULL;
     while (b != NULL && !sama(b->info.idBahan, idBahan)) {
@@ -395,7 +403,6 @@ void deleteBahan(ListResep &LR, ListBahan &LB, string idBahan) {
     }
     if (b == NULL) { cout << "Bahan tidak ditemukan." << endl; return; }
 
-    // 1) hapus relasi di semua resep yang menunjuk bahan ini
     adrResep R = LR.first;
     while (R != NULL) {
         adrRelasi q = R->firstRelasi, prec = NULL;
@@ -411,14 +418,12 @@ void deleteBahan(ListResep &LR, ListBahan &LB, string idBahan) {
         R = R->next;
     }
 
-    // 2) hapus bahan dari list bahan
     if (precB == NULL) LB.first = b->next;
     else precB->next = b->next;
     delete b;
     cout << "Bahan berhasil dihapus beserta semua relasinya." << endl;
 }
 
-// ---------- I : Find relasi ----------
 void findRelasiResepBahan(ListResep LR, string namaResep, string idBahan) {
     adrResep R = findResep(LR, namaResep);
     if (R == NULL) { cout << "Resep tidak ditemukan." << endl; return; }
@@ -429,7 +434,6 @@ void findRelasiResepBahan(ListResep LR, string namaResep, string idBahan) {
          << q->jumlah << " " << q->satuan << endl;
 }
 
-// ---------- J : Show all data di List Parent ----------
 void tampilResep(ListResep LR) {
     if (LR.first == NULL) { cout << "List resep kosong." << endl; return; }
     adrResep p = LR.first;
@@ -441,7 +445,6 @@ void tampilResep(ListResep LR) {
     }
 }
 
-// ---------- K : Show all data di List Child ----------
 void tampilBahan(ListBahan LB) {
     if (LB.first == NULL) { cout << "List bahan kosong." << endl; return; }
     adrBahan p = LB.first;
@@ -452,7 +455,6 @@ void tampilBahan(ListBahan LB) {
     }
 }
 
-// ---------- L : Show data child dari parent tertentu ----------
 void tampilBahanDariResep(ListResep LR, string namaResep) {
     adrResep R = findResep(LR, namaResep);
     if (R == NULL) { cout << "Resep tidak ditemukan." << endl; return; }
@@ -467,7 +469,6 @@ void tampilBahanDariResep(ListResep LR, string namaResep) {
     }
 }
 
-// ---------- M : Show setiap parent beserta child yang berelasi ----------
 void tampilRelasi(ListResep LR) {
     if (LR.first == NULL) { cout << "List resep kosong." << endl; return; }
     adrResep p = LR.first;
@@ -489,7 +490,6 @@ void tampilRelasi(ListResep LR) {
     }
 }
 
-// ---------- N : Show setiap child beserta parent yang memakainya ----------
 void tampilBahanBesertaResep(ListResep LR, ListBahan LB) {
     if (LB.first == NULL) { cout << "List bahan kosong." << endl; return; }
     adrBahan b = LB.first;
@@ -516,7 +516,6 @@ void tampilBahanBesertaResep(ListResep LR, ListBahan LB) {
     }
 }
 
-// ---------- O : Show parent yang berelasi dengan child tertentu ----------
 void tampilResepDariBahan(ListResep LR, ListBahan LB, string idBahan) {
     adrBahan b = findBahan(LB, idBahan);
     if (b == NULL) { cout << "Bahan tidak ditemukan." << endl; return; }
@@ -534,4 +533,76 @@ void tampilResepDariBahan(ListResep LR, ListBahan LB, string idBahan) {
         R = R->next;
     }
     if (!ada) cout << "   (tidak ada)" << endl;
+}
+
+void hitungRelasiTiapResep(ListResep LR) {
+    if (LR.first == NULL) { cout << "List resep kosong." << endl; return; }
+    adrResep p = LR.first;
+    while (p != NULL) {
+        int jumlah = 0;
+        adrRelasi q = p->firstRelasi;
+        while (q != NULL) {
+            jumlah++;
+            q = q->next;
+        }
+        cout << p->info.nama << " : " << jumlah << " relasi (bahan)" << endl;
+        p = p->next;
+    }
+}
+
+void hitungRelasiBahan(ListResep LR, ListBahan LB, string idBahan) {
+    adrBahan b = findBahan(LB, idBahan);
+    if (b == NULL) { cout << "Bahan tidak ditemukan." << endl; return; }
+    int jumlah = 0;
+    adrResep R = LR.first;
+    while (R != NULL) {
+        if (findRelasi(R, b->info.idBahan) != NULL) jumlah++;
+        R = R->next;
+    }
+    cout << "Bahan " << b->info.namaBahan << " (" << b->info.idBahan << ") dipakai di "
+         << jumlah << " resep." << endl;
+}
+
+void hitungBahanTanpaRelasi(ListResep LR, ListBahan LB) {
+    int jumlah = 0;
+    adrBahan b = LB.first;
+    while (b != NULL) {
+        bool dipakai = false;
+        adrResep R = LR.first;
+        while (R != NULL && !dipakai) {
+            if (findRelasi(R, b->info.idBahan) != NULL) dipakai = true;
+            R = R->next;
+        }
+        if (!dipakai) {
+            cout << "   - " << b->info.idBahan << " | " << b->info.namaBahan << endl;
+            jumlah++;
+        }
+        b = b->next;
+    }
+    cout << "Jumlah bahan tanpa relasi: " << jumlah << endl;
+}
+
+void editRelasi(ListResep &LR, ListBahan &LB, string namaResep, string idLama,
+                string idBaru, int jumlah, string satuan) {
+    adrResep R = findResep(LR, namaResep);
+    if (R == NULL) { cout << "Resep tidak ditemukan." << endl; return; }
+
+    adrRelasi q = findRelasi(R, idLama);
+    if (q == NULL) { cout << "Relasi dengan bahan lama tidak ditemukan." << endl; return; }
+
+    adrBahan baru = findBahan(LB, idBaru);
+    if (baru == NULL) { cout << "Bahan baru tidak ditemukan." << endl; return; }
+
+    adrRelasi cek = findRelasi(R, idBaru);
+    if (cek != NULL && cek != q) {
+        cout << "Resep ini sudah memakai bahan tersebut." << endl;
+        return;
+    }
+    if (jumlah <= 0) { cout << "Jumlah harus lebih dari 0." << endl; return; }
+
+    q->child = baru;
+    q->jumlah = jumlah;
+    q->satuan = satuan;
+    cout << "Relasi berhasil diubah: " << R->info.nama << " -> " << baru->info.namaBahan
+         << " (" << jumlah << " " << satuan << ")" << endl;
 }
